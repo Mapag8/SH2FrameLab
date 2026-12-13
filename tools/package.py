@@ -5,7 +5,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 root = Path(__file__).resolve().parents[1]
 runtime = ("SH2FrameLab/enabled.txt", "SH2FrameLab/Scripts/main.lua")
 source = runtime + (
-    ".gitattributes", ".gitignore", "README.md",
+    ".gitattributes", ".gitignore", "README.md", "README.en.md",
     "benchmarks/frames.csv", "benchmarks/blocks.csv", "benchmarks/shaders.csv",
     "benchmarks/fps.svg", "docs/mediciones.md", "docs/shaders.md", "docs/ue5.md",
     "tests/simulate.lua", "tools/build_shaders.py", "tools/package.py", "tools/verify.py",

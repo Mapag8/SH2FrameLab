@@ -11,7 +11,7 @@ En una vista fija de la prisión, activar la caché de sombras elevó el promedi
 ## Instalación
 
 1. Cerrá el juego. Necesitás UE4SS con UEHelpers, soporte de Lua, atajos y ejecución diferida en el hilo de juego. La prueba de los componentes se hizo con Proton y DirectX 12. No se incluyen dependencias.
-2. Si usabas SH2CacheSombras o SH2Fluidez, mové sus carpetas fuera de Mods y desactivá sus entradas manuales si existen. Dejá apagadas las sondas de medición. Conservá una copia por si querés volver atrás.
+2. Si tenías instaladas versiones anteriores de las funciones de sombras o cargas de este proyecto, desactivalas y mové sus carpetas fuera de Mods para evitar duplicar controles. Dejá apagadas las sondas de medición. Conservá una copia por si querés volver atrás.
 3. Extraé **SH2FrameLab-mod.zip** en `SHProto/Binaries/Win64/ue4ss/Mods/`. Si descargaste el código fuente, copiá solo la carpeta interna `SH2FrameLab` que contiene `enabled.txt`. Comprobá la estructura.
 
 ```text
@@ -40,7 +40,7 @@ Tras 18 segundos desde el reinicio del controlador, cada carga detectada abre un
 
 ### Shaders opcionales
 
-El [generador local](docs/shaders.md) prepara datos a partir de una instalación compatible. El mod Lua funciona sin este paso. Si ya usás SH2Shaders 0.1 compatible, conservá una sola copia. El ZIP público excluye los datos generados.
+El [generador local](docs/shaders.md) prepara datos a partir de una instalación compatible. El mod Lua funciona sin este paso. Si ya tenés instalado un paquete de shaders compatible generado con esta herramienta, conservá una sola copia. El ZIP público excluye los datos generados.
 
 ### Desinstalación
 
