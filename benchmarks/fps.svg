@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="326" viewBox="0 0 760 326">
+<title>FPS por bloque en la prisión con límite de 60 FPS</title>
+<rect width="760" height="326" rx="12" fill="#111c29"/>
+<g fill="#f1f5f9" font-family="sans-serif" font-size="17">
+<text x="28" y="36" font-size="21" font-weight="bold">Prisión · cámara fija</text>
+<text x="28" y="62">FPS por bloque · límite de 60</text>
+<text x="610" y="62">p99 en ms</text>
+<text x="28" y="105">1 · Sin caché</text>
+<rect x="170" y="84" width="242.93" height="29" rx="4" fill="#ffb968"/>
+<text x="422.93" y="105">40.49</text>
+<text x="632" y="105">30.75</text>
+<text x="28" y="153">2 · Con caché</text>
+<rect x="170" y="132" width="360.00" height="29" rx="4" fill="#4ad9bb"/>
+<text x="540.00" y="153">60.00</text>
+<text x="632" y="153">16.71</text>
+<text x="28" y="201">3 · Sin caché</text>
+<rect x="170" y="180" width="240.36" height="29" rx="4" fill="#ffb968"/>
+<text x="420.36" y="201">40.06</text>
+<text x="632" y="201">32.68</text>
+<text x="28" y="249">4 · Con caché</text>
+<rect x="170" y="228" width="359.69" height="29" rx="4" fill="#4ad9bb"/>
+<text x="539.69" y="249">59.95</text>
+<text x="632" y="249">16.89</text>
+<text x="28" y="297">5 · Sin caché</text>
+<rect x="170" y="276" width="241.94" height="29" rx="4" fill="#ffb968"/>
+<text x="421.94" y="297">40.32</text>
+<text x="632" y="297">31.05</text>
+</g></svg>

@@ -1,0 +1,25 @@
+# Never commit locally built game data, system logs or traces.
+*.pak
+*.ucas
+*.utoc
+*.dll
+*.so*
+*.exe
+*.zip
+*.log
+*.dmp
+*.json
+*.ini
+*.conf
+*.csv
+!benchmarks/*.csv
+*.tsv
+*.pyc
+__pycache__/
+build/
+dist/
+capturas/
+.env*
+.vscode/
+.idea/
+.DS_Store
