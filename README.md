@@ -1,5 +1,9 @@
 # SH2 FrameLab
 
+[Español](#español) · [English](#english)
+
+## Español
+
 Mod experimental de rendimiento para **Silent Hill 2 Remake** · v0.1.0 · Unreal Engine 5.1.1 · Steam build 17080069
 
 En una vista fija de la prisión, activar la caché de sombras elevó el promedio de **40,29 a 59,97 FPS** con límite de 60. Al desactivarla, los FPS volvieron a caer. Se repitió dos veces sin cambiar el nivel de calidad de las sombras.
@@ -10,9 +14,9 @@ En una vista fija de la prisión, activar la caché de sombras elevó el promedi
 
 ## Instalación
 
-1. Cerrá el juego. Necesitás UE4SS con UEHelpers, soporte de Lua, atajos y ejecución diferida en el hilo de juego. La prueba de los componentes se hizo con Proton y DirectX 12. No se incluyen dependencias.
-2. Si tenías instaladas versiones anteriores de las funciones de sombras o cargas de este proyecto, desactivalas y mové sus carpetas fuera de Mods para evitar duplicar controles. Dejá apagadas las sondas de medición. Conservá una copia por si querés volver atrás.
-3. Extraé **SH2FrameLab-mod.zip** en `SHProto/Binaries/Win64/ue4ss/Mods/`. Si descargaste el código fuente, copiá solo la carpeta interna `SH2FrameLab` que contiene `enabled.txt`. Comprobá la estructura.
+1. Cerrá el juego. UE4SS debe estar instalado y admitir scripts Lua. Este mod usa las funciones de UE4SS para registrar atajos y ejecutar acciones en el hilo del juego.
+2. Si tenías una versión anterior de este mod, desactivala para no duplicar controles.
+3. Descargá **SH2FrameLab-mod.zip** y extraelo directamente en `SHProto/Binaries/Win64/ue4ss/Mods/`. Listo: el ZIP ya contiene la carpeta `SH2FrameLab` con `enabled.txt` y el script. No hace falta instalar dependencias adicionales para el mod. Si instalás desde el código fuente, copiá la carpeta `SH2FrameLab` a `Mods`.
 
 ```text
 ue4ss/Mods/SH2FrameLab/
@@ -64,7 +68,7 @@ La primera orden valida FPS, p99 y gráfico. Usá `--chart` para regenerar el SV
 
 ---
 
-# SH2 FrameLab
+## English
 
 Experimental performance mod for **Silent Hill 2 Remake** · v0.1.0 · Unreal Engine 5.1.1 · Steam build 17080069
 
@@ -76,9 +80,9 @@ In a fixed Prison view, enabling shadow caching raised the average from **40.29 
 
 ## Installation
 
-1. Close the game. UE4SS with UEHelpers, Lua support, key bindings, and delayed game-thread execution is required. The components were tested with Proton and DirectX 12. Dependencies are not included.
-2. If you have earlier versions of this project's shadow or level-loading functions installed, disable them and move their folders out of Mods to avoid duplicate controls. Keep measurement probes disabled. Save a backup if you want to revert.
-3. Extract **SH2FrameLab-mod.zip** into `SHProto/Binaries/Win64/ue4ss/Mods/`. If you downloaded the source, copy only the inner `SH2FrameLab` folder containing `enabled.txt`. Verify the layout.
+1. Close the game. UE4SS must be installed and support Lua scripts. This mod uses UE4SS functions to register hotkeys and run actions on the game thread.
+2. If you have an older version of this mod installed, disable it to avoid duplicate controls.
+3. Download **SH2FrameLab-mod.zip** and extract it directly into `SHProto/Binaries/Win64/ue4ss/Mods/`. That is all. The ZIP already contains the `SH2FrameLab` folder with `enabled.txt` and the script. No additional dependencies are needed for the mod. If installing from source, copy the `SH2FrameLab` folder into `Mods`.
 
 ```text
 ue4ss/Mods/SH2FrameLab/
