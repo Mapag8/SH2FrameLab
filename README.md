@@ -4,19 +4,21 @@
 
 ## Español
 
-Mod experimental de rendimiento para Silent Hill 2 Remake · v0.3.1 · Unreal Engine 5.1.1 · Steam build 17080069.
+Mod experimental de rendimiento para Silent Hill 2 Remake · v0.3.2 · Unreal Engine 5.1.1 · Steam build 17080069.
 
 En una vista fija de la prisión, activar la caché de sombras elevó el promedio de 40,29 a 59,97 FPS con límite de 60. Al desactivarla, los FPS volvieron a caer. Se repitió dos veces sin cambiar la calidad de sombras.
 
 ![Cinco bloques consecutivos sin y con caché. Los FPS alternaron entre 40 y 60.](benchmarks/fps.svg)
 
-**Alcance:** el resultado corresponde a esa cámara y se midió con parches anteriores activos. El menú y las opciones persistentes de v0.3.1 todavía requieren verificación en partida. No hay una cifra para el juego completo.
+**Alcance:** el resultado corresponde a esa cámara y se midió con parches anteriores activos. El menú y las opciones persistentes de v0.3.2 todavía requieren verificación en partida. No hay una cifra para el juego completo.
 
 ## Instalación
 
 1. Cerrá el juego. Hace falta UE4SS con soporte para Lua.
 2. Extraé SH2FrameLab-mod.zip directamente en SHProto/Binaries/Win64/ue4ss/Mods/. El ZIP incluye el mod y ModMenu 1.4.0, sin dependencias adicionales.
-3. Iniciá el juego y cargá una partida. F7 abre o cierra el menú. Activá las casillas con el mouse. Los cambios se guardan en ue4ss/Mods/SH2FrameLab/config.json y se aplican en cuanto el motor responde al cargar una partida. Podés abrir **F7** sin esperar 18 segundos.
+3. Iniciá el juego y cargá una partida. F7 abre o cierra el menú. Activá las casillas con el mouse. Los cambios se guardan en ue4ss/Mods/SH2FrameLab/config.json y se aplican en cuanto el motor responde al cargar una partida. **F7** solo está disponible en partida con el personaje cargado. Usa el cursor del juego.
+
+**Atajos en partida** — Ctrl + Shift + F11 alterna la caché y Ctrl + F8 alterna las cargas. Ambos guardan tu elección sin abrir el panel.
 
 Opción Caché de sombras: controla r.Shadow.CacheWholeSceneShadows. Requiere r.Shadow.Virtual.Enable=0 y r.ShadowQuality>0. Permanece activa hasta desmarcarla.
 
@@ -42,19 +44,21 @@ Regenerá los ZIP desde la raíz con python3 tools/package.py. python3 tools/ver
 
 ## English
 
-Experimental performance mod for Silent Hill 2 Remake · v0.3.1 · Unreal Engine 5.1.1 · Steam build 17080069.
+Experimental performance mod for Silent Hill 2 Remake · v0.3.2 · Unreal Engine 5.1.1 · Steam build 17080069.
 
 In a fixed Prison view, enabling shadow caching raised the average from 40.29 to 59.97 FPS with a 60 FPS cap. Disabling it brought performance back down. The result repeated twice without changing shadow quality.
 
 ![Five consecutive blocks with and without caching. FPS alternated between 40 and 60.](benchmarks/fps.svg)
 
-**Scope:** the result applies to that camera and was measured with earlier tweaks active. The v0.3.1 menu and persistent options still need in-game verification. There is no whole-game result.
+**Scope:** the result applies to that camera and was measured with earlier tweaks active. The v0.3.2 menu and persistent options still need in-game verification. There is no whole-game result.
 
 ## Installation
 
 1. Close the game. UE4SS with Lua support is required.
 2. Extract SH2FrameLab-mod.zip directly into SHProto/Binaries/Win64/ue4ss/Mods/. The ZIP includes the mod and ModMenu 1.4.0, with no separate dependencies.
-3. Start the game and load a save. Press F7 to open or close the menu. Toggle the checkboxes with the mouse. Changes are saved to ue4ss/Mods/SH2FrameLab/config.json and applied as soon as the engine responds when loading a save. You can open **F7** without waiting 18 seconds.
+3. Start the game and load a save. Press F7 to open or close the menu. Toggle the checkboxes with the mouse. Changes are saved to ue4ss/Mods/SH2FrameLab/config.json and applied as soon as the engine responds when loading a save. **F7** is available only in gameplay with a loaded pawn. It uses the game cursor.
+
+**In-game shortcuts** — Ctrl + Shift + F11 toggles shadow caching and Ctrl + F8 toggles streaming. Both save your choice without opening the panel.
 
 Shadow cache controls r.Shadow.CacheWholeSceneShadows. It requires r.Shadow.Virtual.Enable=0 and r.ShadowQuality>0. It stays enabled until unchecked.
 

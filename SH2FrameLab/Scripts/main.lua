@@ -1,14 +1,14 @@
--- SH2FrameLab 0.3.1 for Silent Hill 2 (Steam 17080069), UE4SS, and ModMenu 1.4.0.
+-- SH2FrameLab 0.3.2 for Silent Hill 2 (Steam 17080069), UE4SS, and ModMenu 1.4.0.
 local H = require("UEHelpers")
 local ModMenu = require("ModMenu.ModMenu")
 local Config = ModMenu.ConfigManager
 local streamKey = "r.Streaming.NumStaticComponentsProcessedPerFrame"
 local shadowKey = "r.Shadow.CacheWholeSceneShadows"
 local STREAM_BASE, STREAM_ENABLED = 25, 50
-local pc, generation = nil, 0
+local pc, generation, ready = nil, 0, false
 local streamOwned, shadowOwned = false, false
 
-Config.Init({id = "SH2FrameLab", defaults = {shadowCache = true, persistentStreaming = true}})
+Config.Init({autosave = false, id = "SH2FrameLab", defaults = {shadowCache = true, persistentStreaming = true}})
 local shadowEnabled = Config.Get("shadowCache")
 local streamingEnabled = Config.Get("persistentStreaming")
 if type(shadowEnabled) ~= "boolean" then shadowEnabled = true end
@@ -79,7 +79,7 @@ end
 local function saveOption(key, value)
     Config.Set(key, value)
     local ok, err = pcall(Config.Save)
-    if not ok then log("Error guardando config.json: " .. tostring(err)) end
+    if not ok or not err then notify("No se pudo guardar config.json") end
 end
 local function onShadowChanged(value)
     ExecuteInGameThread(function()
@@ -104,7 +104,14 @@ ModMenu.Init({
     dock = "right",
     theme = "dark",
     ignoreLook = true,
-    cursorMode = "modmenu"
+    cursorMode = "engine",
+    canOpen = function()
+        if not ready or not valid() then return false, "Cargá una partida primero" end
+        local pawn = pc.Pawn
+        if not pawn or not pawn:IsValid() then return false, "Esperando al personaje" end
+        log("F7: creando panel en partida")
+        return true
+    end
 })
 ModMenu.Register({
     id = "Rendimiento",
@@ -116,6 +123,22 @@ ModMenu.Register({
         {type = "label", label = "El ajuste de cargas permanece en 50 hasta desactivarlo. Solo se aplica si el valor inicial es 25."}
     }
 })
+
+ModMenu.OnOpen(function() log("F7: panel abierto") end)
+
+-- Keep both controls available without constructing any widgets.
+local function bindOption(key, modifiers, name, apply)
+    RegisterKeyBind(key, modifiers, function()
+        ExecuteInGameThread(function()
+            if not ready or not valid() then return end
+            local value = not ModMenu.Get("Rendimiento", name)
+            ModMenu.Set("Rendimiento", name, value)
+            apply(value)
+        end)
+    end)
+end
+bindOption(Key.F11, {ModifierKey.CONTROL, ModifierKey.SHIFT}, "shadowCache", onShadowChanged)
+bindOption(Key.F8, {ModifierKey.CONTROL}, "persistentStreaming", onStreamingChanged)
 
 local function engineReady()
     local engine = H.GetEngine()
@@ -135,6 +158,7 @@ local function applyWhenReady(id, attempt)
         ExecuteInGameThreadWithDelay(250, function() applyWhenReady(id, attempt + 1) end)
         return
     end
+    ready = true
     log("Motor disponible. Intento " .. attempt)
     for _, apply in ipairs({applyShadow, applyStreaming}) do
         local applied, err = pcall(apply)
@@ -146,6 +170,7 @@ local function applyWhenReady(id, attempt)
 end
 
 local function restart(ctx)
+    ready = false
     generation = generation + 1
     pc = ctx:get()
     if not valid() then pc = nil return end
@@ -153,4 +178,4 @@ local function restart(ctx)
     ExecuteInGameThread(function() applyWhenReady(id, 1) end)
 end
 RegisterHook("/Script/Engine.PlayerController:ClientRestart", restart)
-log("Loaded. F7 opens the menu. Choices are saved in SH2FrameLab/config.json.")
+log("Loaded 0.3.2. In gameplay F7 opens the menu. Choices are saved in SH2FrameLab/config.json.")

@@ -7250,7 +7250,7 @@ function M.InstallHooks(S)
         local wasOpen = S.menuOpen
         Build.Destroy(S, S.stopPoll)
         Debug("ClientRestart — shell reset")
-        if wasOpen then
+        if wasOpen and S.config.instanceId ~= "SH2FrameLab" then
             -- Already-open session: restore without re-checking the host gate.
             M.Open(S, { skipCanOpen = true })
         end
