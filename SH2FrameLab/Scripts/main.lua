@@ -1,11 +1,11 @@
--- SH2FrameLab 0.3.0 for Silent Hill 2 (Steam 17080069), UE4SS, and ModMenu 1.4.0.
+-- SH2FrameLab 0.3.1 for Silent Hill 2 (Steam 17080069), UE4SS, and ModMenu 1.4.0.
 local H = require("UEHelpers")
 local ModMenu = require("ModMenu.ModMenu")
 local Config = ModMenu.ConfigManager
 local streamKey = "r.Streaming.NumStaticComponentsProcessedPerFrame"
 local shadowKey = "r.Shadow.CacheWholeSceneShadows"
 local STREAM_BASE, STREAM_ENABLED = 25, 50
-local pc, generation, ready = nil, 0, false
+local pc, generation = nil, 0
 local streamOwned, shadowOwned = false, false
 
 Config.Init({id = "SH2FrameLab", defaults = {shadowCache = true, persistentStreaming = true}})
@@ -117,20 +117,40 @@ ModMenu.Register({
     }
 })
 
+local function engineReady()
+    local engine = H.GetEngine()
+    return engine and engine:IsValid()
+        and (not shadowEnabled or type(get(shadowKey)) == "number")
+        and (not streamingEnabled or type(get(streamKey)) == "number")
+end
+
+local function applyWhenReady(id, attempt)
+    if id ~= generation or not valid() then return end
+    local ok, available = pcall(engineReady)
+    if not ok or not available then
+        if attempt >= 120 then
+            notify("Motor no disponible. Reintentá desde F7.")
+            return
+        end
+        ExecuteInGameThreadWithDelay(250, function() applyWhenReady(id, attempt + 1) end)
+        return
+    end
+    log("Motor disponible. Intento " .. attempt)
+    for _, apply in ipairs({applyShadow, applyStreaming}) do
+        local applied, err = pcall(apply)
+        if not applied then
+            log(tostring(err))
+            notify("No se pudo aplicar un ajuste. Revisá el registro de UE4SS.")
+        end
+    end
+end
+
 local function restart(ctx)
-    ready = false
     generation = generation + 1
-    pc = nil
-    local player = ctx:get()
-    if not player:GetFullName():find("SHPlayerControllerPlay", 1, true) then return end
-    pc = player
+    pc = ctx:get()
+    if not valid() then pc = nil return end
     local id = generation
-    ExecuteInGameThreadWithDelay(18000, function()
-        if id ~= generation or not valid() then return end
-        ready = true
-        applyShadow()
-        applyStreaming()
-    end)
+    ExecuteInGameThread(function() applyWhenReady(id, 1) end)
 end
 RegisterHook("/Script/Engine.PlayerController:ClientRestart", restart)
 log("Loaded. F7 opens the menu. Choices are saved in SH2FrameLab/config.json.")
