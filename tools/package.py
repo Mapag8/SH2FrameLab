@@ -3,7 +3,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 root = Path(__file__).resolve().parents[1]
-runtime = ("SH2FrameLab/enabled.txt", "SH2FrameLab/Scripts/main.lua")
+runtime = ("SH2FrameLab/enabled.txt", "SH2FrameLab/Scripts/main.lua", "shared/ModMenu/ModMenu.lua", "shared/ModMenu/LICENSE.txt")
 source = runtime + (
     ".gitattributes", ".gitignore", "README.md",
     "benchmarks/frames.csv", "benchmarks/blocks.csv", "benchmarks/shaders.csv",
