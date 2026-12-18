@@ -4,13 +4,13 @@
 
 ## Español
 
-Mod experimental de rendimiento para **Silent Hill 2 Remake** · v0.1.0 · Unreal Engine 5.1.1 · Steam build 17080069
+Mod experimental de rendimiento para **Silent Hill 2 Remake** · v0.2.0 · Unreal Engine 5.1.1 · Steam build 17080069
 
 En una vista fija de la prisión, activar la caché de sombras elevó el promedio de **40,29 a 59,97 FPS** con límite de 60. Al desactivarla, los FPS volvieron a caer. Se repitió dos veces sin cambiar el nivel de calidad de las sombras.
 
 ![Cinco bloques consecutivos sin y con caché. Los FPS alternaron entre 40 y 60.](benchmarks/fps.svg)
 
-**Alcance de la prueba.** Se midió el ajuste de sombras con los parches previos activos. La integración de ambos controles en un único script pasó pruebas simuladas y queda pendiente probarla en partida. El resultado corresponde a esa cámara. No hay una cifra para el juego completo ni una comparación contra el juego de fábrica.
+**Alcance de la prueba.** Se midió el ajuste de sombras con los parches previos activos. El cambio de activación automática y avisos de la v0.2.0 todavía requiere verificación en partida. El resultado corresponde a esa cámara. No hay una cifra para el juego completo ni una comparación contra el juego de fábrica.
 
 ## Instalación
 
@@ -25,22 +25,24 @@ ue4ss/Mods/SH2FrameLab/
     └── main.lua
 ```
 
-4. Cargá una partida. Buscá `[SH2FrameLab] Loaded` en el registro de UE4SS. **Pulsá Ctrl + Shift + F11** en una zona lenta para probar la caché. El registro debe indicar `Shadow cache on`. Si muestra `Shadow settings left unchanged`, revisá las condiciones de abajo.
+4. Cargá una partida. La caché intenta activarse automáticamente 18 segundos después de cargarla. Buscá el aviso de texto `SH2FrameLab: Caché de sombras activada` en el HUD y en el registro de UE4SS. **Pulsá Ctrl + Shift + F11** para apagarla o volver a activarla.
 
 | Control | Estado inicial | Efecto |
 |---|---|---|
-| Ctrl + Shift + F11 | Manual | Alterna la caché de sombras. Se libera al reiniciar el controlador de la partida. |
+| Caché de sombras | Activa tras cargar partida, si es compatible | Permanece activa al reiniciar el controlador. Ctrl + Shift + F11 la alterna manualmente. |
 | Ctrl + F8 | Activo si se pudo registrar el evento | Alterna el procesamiento temporal de componentes. Al apagarlo, finaliza el aumento en curso. |
+
+Cada cambio manual muestra un aviso de texto en el HUD durante unos segundos y escribe el estado en el registro de UE4SS.
 
 ### Sombras
 
-El mod pide al motor que reutilice trabajo de sombras mediante `r.Shadow.CacheWholeSceneShadows`. Solo intenta pasar de 0 a 1 con un controlador de partida válido, `r.Shadow.Virtual.Enable=0` y `r.ShadowQuality>0`. Si la caché ya estaba activa, la deja como estaba.
+El mod pide al motor que reutilice trabajo de sombras mediante `r.Shadow.CacheWholeSceneShadows`. 18 segundos después de cargar una partida, intenta pasar de 0 a 1 con un controlador válido, `r.Shadow.Virtual.Enable=0` y `r.ShadowQuality>0`. No revierte el ajuste al reiniciar el controlador. Si la caché ya estaba activa por otro ajuste, la respeta y lo indica en el aviso.
 
-**Controlá la imagen al moverte.** Probá puertas, linterna, enemigos y cambios de habitación. Si aparecen sombras congeladas, ausentes o incorrectas, repetí el atajo y reiniciá el juego si persisten. La prueba fija no cubre estos casos. Por eso la activación es manual.
+**Controlá la imagen al moverte.** Probá puertas, linterna, enemigos y cambios de habitación. Si aparecen sombras congeladas, ausentes o incorrectas, apagá la caché con Ctrl + Shift + F11 y reiniciá el juego si persisten. La prueba fija no cubre estos casos.
 
 ### Cargas de nivel
 
-Tras 18 segundos desde el reinicio del controlador, cada carga detectada abre una ventana de cuatro segundos. Si el valor inicial es 25, el mod sube temporalmente `r.Streaming.NumStaticComponentsProcessedPerFrame` a 50. Otra carga extiende la ventana. Al terminar, restaura 25 si el valor sigue en 50. Puede aumentar el trabajo de un cuadro. El beneficio aislado sigue sin cuantificar. Para arrancar sin este ajuste, cambiá `STREAM_ON_START` a `false` en el script.
+Tras 18 segundos desde el reinicio del controlador, cada carga detectada abre una ventana de cuatro segundos. Si el valor inicial es 25, el mod sube temporalmente `r.Streaming.NumStaticComponentsProcessedPerFrame` a 50. Otra carga extiende la ventana. Al terminar, restaura 25 si el valor sigue en 50. Puede aumentar el trabajo de un cuadro. El beneficio aislado sigue sin cuantificar. Ctrl + F8 desactiva esta función; un aviso confirma el cambio. Esta ventana corta es independiente de la caché de sombras.
 
 ### Shaders opcionales
 
@@ -70,13 +72,13 @@ La primera orden valida FPS, p99 y gráfico. Usá `--chart` para regenerar el SV
 
 ## English
 
-Experimental performance mod for **Silent Hill 2 Remake** · v0.1.0 · Unreal Engine 5.1.1 · Steam build 17080069
+Experimental performance mod for **Silent Hill 2 Remake** · v0.2.0 · Unreal Engine 5.1.1 · Steam build 17080069
 
 In a fixed Prison view, enabling shadow caching raised the average from **40.29 to 59.97 FPS** with a 60 FPS cap. Disabling it brought performance back down. The result repeated twice without changing shadow quality.
 
 ![Five consecutive blocks with and without shadow caching. FPS alternated between 40 and 60.](benchmarks/fps.svg)
 
-**Test scope.** Shadow caching was measured while earlier performance tweaks were active. The integration of both controls into one script passed simulated tests and still needs an in-game test. This result applies to the tested camera. It is not a whole-game result or a comparison with an unmodified game.
+**Test scope.** Shadow caching was measured while earlier performance tweaks were active. The v0.2.0 auto-enable and notice changes still need in-game verification. This result applies to the tested camera. It is not a whole-game result or a comparison with an unmodified game.
 
 ## Installation
 
@@ -91,22 +93,24 @@ ue4ss/Mods/SH2FrameLab/
     └── main.lua
 ```
 
-4. Load a save. Look for `[SH2FrameLab] Loaded` in the UE4SS log. Press **Ctrl + Shift + F11** in a slow area to test shadow caching. The log should show `Shadow cache on`. If it shows `Shadow settings left unchanged`, check the requirements below.
+4. Load a save. The cache attempts to enable automatically 18 seconds after loading. Look for the Spanish text notice in the HUD and UE4SS log. Press **Ctrl + Shift + F11** to turn it off or back on.
 
 | Control | Initial state | Effect |
 |---|---|---|
-| Ctrl + Shift + F11 | Manual | Toggles shadow caching. Released when the save's player controller restarts. |
+| Shadow cache | Enabled after loading a save when compatible | Stays enabled when the player controller restarts. Ctrl + Shift + F11 toggles it manually. |
 | Ctrl + F8 | Enabled if the hook registered | Toggles temporary component processing during level loads. Turning it off ends an active boost. |
+
+Each manual change displays a text notice in the HUD for a few seconds and writes the state to the UE4SS log.
 
 ### Shadows
 
-The mod asks the engine to reuse shadow work through `r.Shadow.CacheWholeSceneShadows`. It only attempts to change 0 to 1 with a valid in-game controller, `r.Shadow.Virtual.Enable=0`, and `r.ShadowQuality>0`. If caching is already enabled, it leaves the value unchanged.
+The mod asks the engine to reuse shadow work through `r.Shadow.CacheWholeSceneShadows`. Eighteen seconds after loading a save, it attempts to change 0 to 1 with a valid controller, `r.Shadow.Virtual.Enable=0`, and `r.ShadowQuality>0`. It no longer reverts the setting when the controller restarts. If another tweak already enabled the cache, it preserves that value and says so in the notice.
 
-**Check the image while moving.** Test doors, the flashlight, enemies, and room changes. If shadows appear frozen, missing, or incorrect, toggle the setting again and restart the game if the issue persists. The fixed-view test does not cover these cases, so activation is manual.
+**Check the image while moving.** Test doors, the flashlight, enemies, and room changes. If shadows appear frozen, missing, or incorrect, turn the cache off with Ctrl + Shift + F11 and restart the game if the issue persists. The fixed-view test does not cover these cases.
 
 ### Level loading
 
-Eighteen seconds after the controller restarts, each detected level load opens a four-second window. If the initial value is 25, the mod temporarily raises `r.Streaming.NumStaticComponentsProcessedPerFrame` to 50. Another load extends the window. At the end, it restores 25 if the value is still 50. This can increase work in an individual frame. Its benefit has not been measured in isolation. To start with this feature off, set `STREAM_ON_START` to `false` in the script.
+Eighteen seconds after the controller restarts, each detected level load opens a four-second window. If the initial value is 25, the mod temporarily raises `r.Streaming.NumStaticComponentsProcessedPerFrame` to 50. Another load extends the window. At the end, it restores 25 if the value is still 50. This can increase work in an individual frame. Its benefit has not been measured in isolation. Ctrl + F8 disables this feature and a notice confirms the change. This short window is independent of shadow caching.
 
 ### Optional shaders
 

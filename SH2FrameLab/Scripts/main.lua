@@ -1,13 +1,21 @@
--- SH2FrameLab 0.1.0 for Silent Hill 2 (Steam 17080069) and UE4SS.
+-- SH2FrameLab 0.2.0 for Silent Hill 2 (Steam 17080069) and UE4SS.
 -- Only these two settings are ever written. The shader pack is built offline.
 local STREAM_ON_START = true
+local SHADOW_ON_START = true
 local H = require("UEHelpers")
 local streamKey = "r.Streaming.NumStaticComponentsProcessedPerFrame"
 local shadowKey = "r.Shadow.CacheWholeSceneShadows"
 local pc, generation, ready = nil, 0, false
-local streaming, burst, shadow, deadline = STREAM_ON_START, false, false, 0
+local streaming, burst, shadowRequested, shadowOwned, deadline = STREAM_ON_START, false, SHADOW_ON_START, false, 0
 
 local function log(msg) print("[SH2FrameLab] " .. msg .. "\n") end
+local function notify(msg)
+    log(msg)
+    if not pc then return end
+    pcall(function()
+        if pc:IsValid() then pc:ClientMessage("SH2FrameLab: " .. msg, FName("SH2FrameLab"), 3.5) end
+    end)
+end
 local function valid()
     return pc and pc:IsValid() and pc:GetFullName():find("SHPlayerControllerPlay", 1, true)
 end
@@ -28,10 +36,8 @@ local function restoreStream()
     burst = false
 end
 local function restoreShadow()
-    if not shadow then return end
-    if get(shadowKey) == 1 then set(shadowKey, 0) end
-    shadow = false
-    log("Shadow control released")
+    if shadowOwned and get(shadowKey) == 1 then set(shadowKey, 0) end
+    shadowOwned = false
 end
 local function guard(fn, recover)
     return function(...)
@@ -44,20 +50,33 @@ local function guard(fn, recover)
 end
 local function reset()
     local ok1 = pcall(restoreStream)
-    local ok2 = pcall(restoreShadow)
-    assert(ok1 and ok2, "Reset incomplete")
+    assert(ok1, "Reset incomplete")
 end
-local function toggleShadow()
-    if shadow then restoreShadow() return end
-    if not valid() then log("Load a save first") return end
-    if get(shadowKey) ~= 0 or get("r.Shadow.Virtual.Enable") ~= 0
-       or get("r.ShadowQuality") <= 0 then
-        log("Shadow settings left unchanged")
+local function enableShadow()
+    if not valid() then notify("Caché de sombras pendiente: cargá una partida") return end
+    if get(shadowKey) == 1 then
+        notify("Caché de sombras activa")
         return
     end
-    shadow = true
+    if get(shadowKey) ~= 0 or get("r.Shadow.Virtual.Enable") ~= 0
+       or get("r.ShadowQuality") <= 0 then
+        notify("Caché de sombras no activada: configuración incompatible")
+        return
+    end
     set(shadowKey, 1)
-    log("Shadow cache on")
+    shadowOwned = true
+    notify("Caché de sombras activada")
+end
+local function toggleShadow()
+    shadowRequested = not shadowRequested
+    if shadowRequested then
+        enableShadow()
+    else
+        local wasOwned = shadowOwned
+        restoreShadow()
+        notify(wasOwned and "Caché de sombras desactivada" or
+            (get(shadowKey) == 1 and "Mod desactivado; otro ajuste mantiene la caché activa" or "Caché de sombras desactivada"))
+    end
 end
 -- On the Windows game runtime os.clock uses elapsed milliseconds.
 local function now() return math.floor(os.clock() * 1000 + 0.5) end
@@ -86,7 +105,10 @@ local function restart(ctx)
     pc = player
     local id = generation
     ExecuteInGameThreadWithDelay(18000, guard(function()
-        if id == generation and valid() then ready = true end
+        if id == generation and valid() then
+            ready = true
+            if shadowRequested then enableShadow() end
+        end
     end, restoreStream))
 end
 RegisterHook("/Script/Engine.PlayerController:ClientRestart", guard(restart, reset))
@@ -101,10 +123,10 @@ if hooked then
         ExecuteInGameThread(guard(function()
             streaming = not streaming
             if not streaming then restoreStream() end
-            log("Streaming boost " .. (streaming and "on" or "off"))
+            notify("Aumento de carga " .. (streaming and "activado" or "desactivado"))
         end, restoreStream))
     end)
 else
     log("Streaming hook unavailable")
 end
-log("Loaded. Ctrl+Shift+F11 toggles shadow cache. Ctrl+F8 toggles streaming boost.")
+log("Loaded. Shadow cache starts enabled when compatible. Ctrl+Shift+F11 toggles it; Ctrl+F8 toggles streaming boost.")
