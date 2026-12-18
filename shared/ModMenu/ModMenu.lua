@@ -1086,6 +1086,7 @@ local defaults = {
 
 function M.SetDefaults(opts)
     opts = opts or {}
+    defaults.passiveInput = opts.passiveInput == true
     if opts.fontItem ~= nil then
         defaults.fontItem = opts.fontItem
     end
@@ -1202,6 +1203,14 @@ function M.Construct(classPath, outer, name)
     local obj = StaticConstructObject(cls, outer, FName(name))
     if not Util.IsValid(obj) then
         error("StaticConstructObject failed: " .. classPath .. " as " .. name)
+    end
+    if defaults.passiveInput then
+        -- Keep keyboard focus on the game's pause screen.
+        if classPath == "/Script/UMG.CheckBox" then
+            pcall(function() obj.IsFocusable = false end)
+        elseif classPath == "/Script/UMG.Button" or classPath == "/Script/UMG.UserWidget" then
+            pcall(function() obj.bIsFocusable = false end)
+        end
     end
     return obj
 end
@@ -2212,6 +2221,7 @@ end
 ---@param active boolean
 ---@param remainingOpenCount integer|nil when deactivating, open count after this instance released
 function M.SetActive(active, remainingOpenCount)
+    if M.passiveInput then return end
     local pc = UEHelpers.GetPlayerController()
     if not IsValid(pc) then
         return
@@ -2263,6 +2273,7 @@ end
 
 --- Re-bump look-ignore without re-applying GameAndUI (keeps text/checkbox focus).
 function M.RefreshLookIgnore(pc)
+    if M.passiveInput then return end
     if not getIgnoreLook() then
         return
     end
@@ -2281,6 +2292,7 @@ end
 ---@param pc any
 ---@return boolean
 function M.CursorStolen(pc)
+    if M.passiveInput then return false end
     if not IsValid(pc) then
         return false
     end
@@ -7197,6 +7209,7 @@ function M.Close(S)
     S.menuOpen = false
     local remaining = Instance.NoteClosed()
     InputMode.SetActive(false, remaining)
+    if S.config.passiveInput then Log("Panel closed without changing game input") end
     Debug(string.format("CLOSED tag=%s openRemaining=%s", tostring(Instance.GetTag()), tostring(remaining)))
 end
 
@@ -7250,7 +7263,7 @@ function M.InstallHooks(S)
         local wasOpen = S.menuOpen
         Build.Destroy(S, S.stopPoll)
         Debug("ClientRestart — shell reset")
-        if wasOpen and S.config.instanceId ~= "SH2FrameLab" then
+        if wasOpen and not S.config.passiveInput then
             -- Already-open session: restore without re-checking the host gate.
             M.Open(S, { skipCanOpen = true })
         end
@@ -7796,7 +7809,11 @@ function ModMenu.Init(opts)
     Config.ApplyInit(config, opts, { instanceUnlocked = Instance.GetTag() == nil })
     Util.SetDebug(config.debug == true)
     Instance.Ensure(config)
-    Umg.SetDefaults({ fontItem = config.fontItem, colors = config.colors })
+    if opts and opts.passiveInput ~= nil then
+        config.passiveInput = opts.passiveInput == true
+    end
+    InputMode.passiveInput = config.passiveInput
+    Umg.SetDefaults({ fontItem = config.fontItem, colors = config.colors, passiveInput = config.passiveInput })
     Lifecycle.InstallHooks(S)
     InstallInput()
     initialized = true

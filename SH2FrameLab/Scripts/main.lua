@@ -1,4 +1,4 @@
--- SH2FrameLab 0.3.2 for Silent Hill 2 (Steam 17080069), UE4SS, and ModMenu 1.4.0.
+-- SH2FrameLab 0.3.3 for Silent Hill 2 (Steam 17080069), UE4SS, and ModMenu 1.4.0.
 local H = require("UEHelpers")
 local ModMenu = require("ModMenu.ModMenu")
 local Config = ModMenu.ConfigManager
@@ -103,7 +103,8 @@ ModMenu.Init({
     keyHint = "F7",
     dock = "right",
     theme = "dark",
-    ignoreLook = true,
+    ignoreLook = false,
+    passiveInput = true,
     cursorMode = "engine",
     canOpen = function()
         if not ready or not valid() then return false, "Cargá una partida primero" end
@@ -117,7 +118,7 @@ ModMenu.Register({
     id = "Rendimiento",
     title = "Rendimiento",
     items = {
-        {type = "label", label = "F7 abre o cierra este menú. Las opciones se guardan entre sesiones."},
+        {type = "label", label = "F7 cierra el panel. Sin pausar, usá Ctrl + Shift + F11 para sombras y Ctrl + F8 para cargas."},
         {type = "checkbox", id = "shadowCache", label = "Caché de sombras", default = shadowEnabled, onChange = onShadowChanged},
         {type = "checkbox", id = "persistentStreaming", label = "Procesamiento de cargas 25 a 50", default = streamingEnabled, onChange = onStreamingChanged},
         {type = "label", label = "El ajuste de cargas permanece en 50 hasta desactivarlo. Solo se aplica si el valor inicial es 25."}
@@ -178,4 +179,4 @@ local function restart(ctx)
     ExecuteInGameThread(function() applyWhenReady(id, 1) end)
 end
 RegisterHook("/Script/Engine.PlayerController:ClientRestart", restart)
-log("Loaded 0.3.2. In gameplay F7 opens the menu. Choices are saved in SH2FrameLab/config.json.")
+log("Loaded 0.3.3. In gameplay F7 opens the menu. Choices are saved in SH2FrameLab/config.json.")
